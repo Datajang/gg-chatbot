@@ -1,0 +1,29 @@
+# Environment
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+*.egg-info/
+
+# Data & model files
+data/raw/
+qdrant_storage/
+*.png
+*.pdf
+*.pptx
+*.hwp
+*.deb
+
+# Logs
+*.log
+
+# IDE
+.vscode/
+.idea/
+
+# Sensitive config (contains API keys)
+.mcp.json
+.claude/

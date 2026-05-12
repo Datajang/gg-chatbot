@@ -1,0 +1,1381 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DataLens — 경기도 분석보고서 AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════════════
+   CSS Variables — Catppuccin Mocha (dark) / Latte (light)
+   ═══════════════════════════════════════════════════════ */
+:root {
+  /* Dark theme (default) */
+  --bg-main: #181825;
+  --bg-sidebar: #1e1e2e;
+  --bg-surface: #24273a;
+  --bg-overlay: #313244;
+  --bg-hover: #363a4f;
+  --text-primary: #cdd6f4;
+  --text-secondary: #a6adc8;
+  --text-muted: #6c7086;
+  --accent: #8ab4f8;
+  --accent-hover: #a6c8ff;
+  --accent-dim: rgba(138, 180, 248, 0.12);
+  --accent-border: rgba(138, 180, 248, 0.3);
+  --user-bubble: #313244;
+  --user-bubble-text: #cdd6f4;
+  --border: rgba(255,255,255,0.06);
+  --shadow: rgba(0,0,0,0.4);
+  --error: #f38ba8;
+  --warning: #fab387;
+  --success: #a6e3a1;
+  --scrollbar: #45475a;
+}
+
+[data-theme="light"] {
+  --bg-main: #ffffff;
+  --bg-sidebar: #f8f8fc;
+  --bg-surface: #eef0f8;
+  --bg-overlay: #e8eaed;
+  --bg-hover: #dde1f0;
+  --text-primary: #1e1e2e;
+  --text-secondary: #4c4f69;
+  --text-muted: #9ca0b0;
+  --accent: #1a73e8;
+  --accent-hover: #1557b0;
+  --accent-dim: rgba(26, 115, 232, 0.08);
+  --accent-border: rgba(26, 115, 232, 0.25);
+  --user-bubble: #e8eaed;
+  --user-bubble-text: #1e1e2e;
+  --border: rgba(0,0,0,0.07);
+  --shadow: rgba(0,0,0,0.12);
+  --error: #d93025;
+  --warning: #e37400;
+  --success: #188038;
+  --scrollbar: #c5c8d6;
+}
+
+/* ═══════════════════════════════════════════════════════
+   Base Reset & Scrollbar
+   ═══════════════════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--scrollbar); border-radius: 10px; }
+
+html, body {
+  height: 100%;
+  font-family: 'Noto Sans KR', sans-serif;
+  font-size: 14px;
+  color: var(--text-primary);
+  background: var(--bg-main);
+  overflow: hidden;
+  transition: background 0.25s, color 0.25s;
+}
+
+/* ═══════════════════════════════════════════════════════
+   Layout Shell
+   ═══════════════════════════════════════════════════════ */
+#app {
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* ═══════════════════════════════════════════════════════
+   Sidebar
+   ═══════════════════════════════════════════════════════ */
+#sidebar {
+  width: 260px;
+  min-width: 260px;
+  background: var(--bg-sidebar);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: width 0.3s cubic-bezier(0.4,0,0.2,1),
+              min-width 0.3s cubic-bezier(0.4,0,0.2,1),
+              opacity 0.3s,
+              background 0.25s;
+  z-index: 10;
+}
+
+#sidebar .logo-area {
+  padding: 22px 20px 18px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.logo-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, var(--accent), #89b4fa);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.logo-icon svg { width: 18px; height: 18px; fill: #1e1e2e; }
+
+.logo-text {
+  font-family: 'Gowun Batang', serif;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.3px;
+}
+
+.logo-sub {
+  font-size: 10px;
+  color: var(--text-muted);
+  letter-spacing: 0.5px;
+  margin-top: 1px;
+}
+
+#btn-new-chat {
+  margin: 14px 14px 8px;
+  padding: 9px 14px;
+  background: var(--accent-dim);
+  border: 1px solid var(--accent-border);
+  border-radius: 8px;
+  color: var(--accent);
+  font-family: 'Noto Sans KR', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+#btn-new-chat:hover { background: rgba(138,180,248,0.18); }
+#btn-new-chat .icon { font-size: 15px; }
+
+.sidebar-section-label {
+  padding: 12px 18px 6px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-muted);
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+
+#history-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 4px 8px;
+}
+
+.history-item {
+  padding: 9px 12px;
+  border-radius: 7px;
+  cursor: pointer;
+  color: var(--text-secondary);
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background 0.15s, color 0.15s;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.history-item:hover { background: var(--bg-hover); color: var(--text-primary); }
+.history-item.active { background: var(--accent-dim); color: var(--accent); }
+.history-item .hi-icon { font-size: 12px; opacity: 0.6; flex-shrink: 0; }
+.history-item .hi-text { overflow: hidden; text-overflow: ellipsis; }
+
+.sidebar-footer {
+  padding: 12px 14px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.footer-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 6px 8px;
+  border-radius: 6px;
+  color: var(--text-muted);
+  font-size: 15px;
+  transition: background 0.2s, color 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.footer-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+.footer-btn span { font-size: 12px; }
+
+/* ═══════════════════════════════════════════════════════
+   Main Chat Area
+   ═══════════════════════════════════════════════════════ */
+#main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--bg-main);
+  transition: background 0.25s;
+  position: relative;
+}
+
+/* Top bar */
+#topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  background: var(--bg-main);
+  transition: background 0.25s;
+}
+
+#hamburger {
+  display: none;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 6px;
+  color: var(--text-secondary);
+  font-size: 18px;
+  transition: background 0.2s;
+}
+#hamburger:hover { background: var(--bg-hover); }
+
+#topbar-title {
+  font-family: 'Gowun Batang', serif;
+  font-size: 15px;
+  color: var(--text-secondary);
+  font-weight: 400;
+}
+
+.topbar-actions { display: flex; align-items: center; gap: 8px; }
+
+.icon-btn {
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 6px 10px;
+  cursor: pointer;
+  color: var(--text-secondary);
+  font-size: 13px;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.icon-btn:hover { background: var(--bg-hover); color: var(--text-primary); border-color: var(--accent-border); }
+
+/* Chat messages */
+#chat-container {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px 0;
+  scroll-behavior: smooth;
+}
+
+#chat-messages {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 0 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* Welcome screen */
+#welcome {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;
+  gap: 16px;
+  animation: fadeInUp 0.5s ease;
+}
+
+.welcome-logo {
+  width: 60px;
+  height: 60px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, var(--accent), #89b4fa);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 32px rgba(138,180,248,0.25);
+}
+.welcome-logo svg { width: 32px; height: 32px; fill: #1e1e2e; }
+
+.welcome-title {
+  font-family: 'Gowun Batang', serif;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.welcome-sub {
+  font-size: 14px;
+  color: var(--text-muted);
+  text-align: center;
+  line-height: 1.7;
+  max-width: 420px;
+}
+
+.welcome-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin-top: 8px;
+}
+
+.chip {
+  padding: 7px 14px;
+  border: 1px solid var(--accent-border);
+  border-radius: 20px;
+  font-size: 12.5px;
+  color: var(--accent);
+  cursor: pointer;
+  background: var(--accent-dim);
+  transition: background 0.2s, border-color 0.2s;
+}
+.chip:hover { background: rgba(138,180,248,0.18); }
+
+/* Message rows */
+.msg-row { display: flex; gap: 12px; animation: fadeInUp 0.35s ease; }
+.msg-row.user { justify-content: flex-end; }
+.msg-row.assistant { justify-content: flex-start; }
+
+.msg-avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, var(--accent), #89b4fa);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.msg-avatar svg { width: 16px; height: 16px; fill: #1e1e2e; }
+
+.msg-content { max-width: 80%; display: flex; flex-direction: column; gap: 6px; }
+.msg-row.user .msg-content { align-items: flex-end; }
+
+.msg-bubble {
+  padding: 10px 14px;
+  border-radius: 12px;
+  line-height: 1.7;
+  font-size: 14px;
+  word-break: break-word;
+  white-space: pre-wrap;
+}
+
+.msg-row.user .msg-bubble {
+  background: var(--user-bubble);
+  color: var(--user-bubble-text);
+  border-bottom-right-radius: 3px;
+}
+
+.msg-row.assistant .msg-bubble {
+  background: transparent;
+  color: var(--text-primary);
+  padding-left: 0;
+  padding-top: 2px;
+}
+
+/* Typing cursor */
+.typing-cursor {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  background: var(--accent);
+  margin-left: 2px;
+  vertical-align: text-bottom;
+  animation: blink 0.9s step-end infinite;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+/* Source cards */
+.sources-wrapper {
+  margin-top: 4px;
+}
+
+.sources-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 4px 0;
+  border: none;
+  background: none;
+  transition: color 0.2s;
+  font-family: 'Noto Sans KR', sans-serif;
+}
+.sources-toggle:hover { color: var(--accent); }
+.sources-toggle .toggle-arrow { transition: transform 0.2s; display: inline-block; }
+.sources-toggle.open .toggle-arrow { transform: rotate(90deg); }
+
+.sources-list {
+  display: none;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+  padding-left: 2px;
+}
+.sources-list.open { display: flex; }
+
+.source-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  background: var(--bg-surface);
+  border-left: 3px solid var(--accent);
+  border-radius: 0 7px 7px 0;
+  transition: background 0.15s;
+}
+.source-card:hover { background: var(--bg-hover); }
+
+.source-file {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.source-page {
+  font-size: 11px;
+  padding: 2px 8px;
+  background: var(--accent-dim);
+  border: 1px solid var(--accent-border);
+  border-radius: 10px;
+  color: var(--accent);
+  flex-shrink: 0;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* Loading dots */
+.loading-dots {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 0;
+}
+.loading-dots span {
+  width: 7px;
+  height: 7px;
+  background: var(--accent);
+  border-radius: 50%;
+  animation: pulse-dot 1.3s ease-in-out infinite;
+}
+.loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+.loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes pulse-dot {
+  0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+  40% { transform: scale(1); opacity: 1; }
+}
+
+/* Error message */
+.msg-error {
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgba(243, 139, 168, 0.08);
+  border: 1px solid rgba(243, 139, 168, 0.25);
+  color: var(--error);
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ═══════════════════════════════════════════════════════
+   Input Area
+   ═══════════════════════════════════════════════════════ */
+#input-area {
+  padding: 12px 20px 16px;
+  background: var(--bg-main);
+  border-top: 1px solid var(--border);
+  transition: background 0.25s;
+  flex-shrink: 0;
+}
+
+#input-wrapper {
+  max-width: 760px;
+  margin: 0 auto;
+  position: relative;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  display: flex;
+  align-items: flex-end;
+  gap: 0;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+#input-wrapper:focus-within {
+  border-color: var(--accent-border);
+  box-shadow: 0 0 0 3px var(--accent-dim);
+}
+
+#btn-attach {
+  background: none;
+  border: none;
+  padding: 10px 10px 10px 14px;
+  cursor: pointer;
+  color: var(--text-muted);
+  font-size: 17px;
+  transition: color 0.2s;
+  line-height: 1;
+  flex-shrink: 0;
+  align-self: flex-end;
+  margin-bottom: 8px;
+}
+#btn-attach:hover { color: var(--accent); }
+
+#query-input {
+  flex: 1;
+  background: none;
+  border: none;
+  outline: none;
+  color: var(--text-primary);
+  font-family: 'Noto Sans KR', sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+  resize: none;
+  padding: 12px 8px;
+  max-height: 120px;
+  overflow-y: auto;
+  transition: color 0.25s;
+}
+
+#query-input::placeholder { color: var(--text-muted); }
+
+#btn-send {
+  background: var(--accent);
+  border: none;
+  border-radius: 9px;
+  margin: 8px 8px 8px 4px;
+  padding: 7px 10px;
+  cursor: pointer;
+  color: #1e1e2e;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s, opacity 0.2s, transform 0.15s;
+  flex-shrink: 0;
+  align-self: flex-end;
+}
+#btn-send:hover { background: var(--accent-hover); transform: scale(1.04); }
+#btn-send:disabled { opacity: 0.35; cursor: not-allowed; transform: none; }
+#btn-send svg { width: 16px; height: 16px; fill: #1e1e2e; }
+
+.input-hint {
+  max-width: 760px;
+  margin: 6px auto 0;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+/* ═══════════════════════════════════════════════════════
+   Modals
+   ═══════════════════════════════════════════════════════ */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  animation: fadeIn 0.2s ease;
+}
+
+.modal-backdrop.hidden { display: none; }
+
+.modal-box {
+  background: var(--bg-sidebar);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 28px;
+  width: 100%;
+  max-width: 400px;
+  box-shadow: 0 20px 60px var(--shadow);
+  animation: slideUp 0.3s cubic-bezier(0.34,1.56,0.64,1);
+}
+
+.modal-box h2 {
+  font-family: 'Gowun Batang', serif;
+  font-size: 19px;
+  margin-bottom: 6px;
+  color: var(--text-primary);
+}
+
+.modal-box p {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-bottom: 20px;
+  line-height: 1.6;
+}
+
+.modal-input-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+.modal-input-group label { font-size: 12px; color: var(--text-secondary); font-weight: 500; }
+
+.modal-input {
+  background: var(--bg-main);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  color: var(--text-primary);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  width: 100%;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  outline: none;
+}
+.modal-input:focus {
+  border-color: var(--accent-border);
+  box-shadow: 0 0 0 3px var(--accent-dim);
+}
+
+.modal-btn-row { display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px; }
+
+.btn-primary {
+  background: var(--accent);
+  border: none;
+  border-radius: 8px;
+  padding: 9px 20px;
+  color: #1e1e2e;
+  font-family: 'Noto Sans KR', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.15s;
+}
+.btn-primary:hover { background: var(--accent-hover); transform: translateY(-1px); }
+
+.btn-secondary {
+  background: var(--bg-overlay);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 9px 16px;
+  color: var(--text-secondary);
+  font-family: 'Noto Sans KR', sans-serif;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.btn-secondary:hover { background: var(--bg-hover); }
+
+/* Upload modal */
+#upload-modal .upload-zone {
+  border: 2px dashed var(--accent-border);
+  border-radius: 10px;
+  padding: 28px;
+  text-align: center;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+  margin-bottom: 16px;
+}
+#upload-modal .upload-zone:hover { background: var(--accent-dim); border-color: var(--accent); }
+#upload-modal .upload-zone .up-icon { font-size: 28px; margin-bottom: 8px; }
+#upload-modal .upload-zone p { font-size: 13px; color: var(--text-secondary); }
+#upload-modal .upload-zone small { font-size: 11.5px; color: var(--text-muted); }
+#upload-file-input { display: none; }
+#upload-filename { font-size: 12.5px; color: var(--accent); margin-bottom: 8px; font-family: 'JetBrains Mono', monospace; }
+#upload-progress { display: none; }
+.progress-bar { height: 4px; background: var(--bg-overlay); border-radius: 2px; overflow: hidden; margin: 8px 0; }
+.progress-fill { height: 100%; background: var(--accent); border-radius: 2px; transition: width 0.3s; width: 0%; }
+
+/* Sidebar overlay for mobile */
+#sidebar-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 9;
+}
+
+/* ═══════════════════════════════════════════════════════
+   Animations
+   ═══════════════════════════════════════════════════════ */
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(20px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0)    scale(1); }
+}
+
+/* ═══════════════════════════════════════════════════════
+   Responsive — Mobile
+   ═══════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  #sidebar {
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    transform: translateX(-100%);
+    transition: transform 0.3s cubic-bezier(0.4,0,0.2,1), background 0.25s;
+    z-index: 100;
+    box-shadow: 4px 0 24px var(--shadow);
+  }
+  #sidebar.open {
+    transform: translateX(0);
+  }
+  #sidebar-overlay { display: block; }
+  #sidebar-overlay.visible { display: block; }
+  #hamburger { display: flex; }
+  #topbar-title { display: block; }
+  #chat-messages { padding: 0 12px; }
+  .modal-box { margin: 16px; max-width: calc(100% - 32px); }
+}
+</style>
+</head>
+<body>
+
+<div id="app">
+  <!-- ── Sidebar ────────────────────────────────────── -->
+  <aside id="sidebar">
+    <div class="logo-area">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm14 3a4 4 0 1 1-8 0 4 4 0 0 1 8 0z"/></svg>
+      </div>
+      <div>
+        <div class="logo-text">DataLens</div>
+        <div class="logo-sub">경기도 분석보고서 AI</div>
+      </div>
+    </div>
+
+    <button id="btn-new-chat">
+      <span class="icon">＋</span> 새 대화 시작
+    </button>
+
+    <div class="sidebar-section-label">최근 대화</div>
+    <div id="history-list"></div>
+
+    <div class="sidebar-footer">
+      <button class="footer-btn" id="btn-theme" title="테마 전환">
+        <span id="theme-icon">☀️</span>
+        <span id="theme-label">라이트 모드</span>
+      </button>
+      <button class="footer-btn" id="btn-api-key" title="API 키 변경">
+        🔑
+      </button>
+    </div>
+  </aside>
+
+  <!-- Mobile overlay -->
+  <div id="sidebar-overlay"></div>
+
+  <!-- ── Main ─────────────────────────────────────────── -->
+  <main id="main">
+    <!-- Topbar -->
+    <div id="topbar">
+      <button id="hamburger" aria-label="메뉴">☰</button>
+      <span id="topbar-title">DataLens AI</span>
+      <div class="topbar-actions">
+        <button class="icon-btn" id="btn-attach-top" title="문서 업로드">
+          📎 <span>업로드</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Chat -->
+    <div id="chat-container">
+      <div id="chat-messages">
+        <div id="welcome">
+          <div class="welcome-logo">
+            <svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm14 3a4 4 0 1 1-8 0 4 4 0 0 1 8 0z"/></svg>
+          </div>
+          <div class="welcome-title">경기도 데이터 분석 AI</div>
+          <div class="welcome-sub">보고서에서 인사이트를 찾아드립니다.<br>질문을 입력하시면 관련 페이지를 검색하여 답변해드립니다.</div>
+          <div class="welcome-chips">
+            <div class="chip" data-q="매출 현황과 주요 트렌드를 알려줘">매출 트렌드 분석</div>
+            <div class="chip" data-q="인구 변화 분석 결과를 요약해줘">인구 변화 분석</div>
+            <div class="chip" data-q="교통 관련 분석 내용을 알려줘">교통 분석</div>
+            <div class="chip" data-q="반려동물 관련 데이터 분석 결과는?">반려동물 현황</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Input -->
+    <div id="input-area">
+      <div id="input-wrapper">
+        <button id="btn-attach" title="문서 업로드" aria-label="파일 첨부">📎</button>
+        <textarea
+          id="query-input"
+          rows="1"
+          placeholder="질문을 입력하세요... (Enter: 전송 / Shift+Enter: 줄바꿈)"
+          autocomplete="off"
+        ></textarea>
+        <button id="btn-send" aria-label="전송">
+          <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+        </button>
+      </div>
+      <p class="input-hint">AI는 실수할 수 있습니다. 중요한 정보는 원본 문서를 확인하세요.</p>
+    </div>
+  </main>
+</div>
+
+<!-- ── API Key Modal ─────────────────────────────── -->
+<div class="modal-backdrop" id="api-key-modal">
+  <div class="modal-box">
+    <h2>API 키 입력</h2>
+    <p>서비스를 이용하려면 발급받은 API 키를 입력해주세요. 키는 현재 세션에만 저장됩니다.</p>
+    <div class="modal-input-group">
+      <label for="api-key-input">API KEY</label>
+      <input type="password" id="api-key-input" class="modal-input" placeholder="발급받은 키를 입력하세요" autocomplete="off">
+    </div>
+    <div class="modal-btn-row">
+      <button class="btn-primary" id="btn-save-key">확인</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Upload Modal ──────────────────────────────── -->
+<div class="modal-backdrop hidden" id="upload-modal">
+  <div class="modal-box">
+    <h2>문서 업로드</h2>
+    <p>HWP 또는 PPT/PPTX 파일을 업로드합니다. 어드민 키가 필요합니다.</p>
+    <div class="upload-zone" id="upload-zone">
+      <div class="up-icon">📂</div>
+      <p>클릭하거나 파일을 여기에 드래그하세요</p>
+      <small>지원 형식: .hwp, .ppt, .pptx</small>
+    </div>
+    <input type="file" id="upload-file-input" accept=".hwp,.ppt,.pptx,.odp">
+    <div id="upload-filename"></div>
+    <div id="upload-progress">
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+      <div style="font-size:12px; color:var(--text-muted);" id="progress-label">처리 중...</div>
+    </div>
+    <div class="modal-btn-row">
+      <button class="btn-secondary" id="btn-upload-cancel">취소</button>
+      <button class="btn-primary" id="btn-upload-confirm" disabled>업로드</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─────────────────────────────────────────────────────────
+//  State
+// ─────────────────────────────────────────────────────────
+const state = {
+  apiKey: sessionStorage.getItem('api_key') || '',
+  conversations: [],       // [{ id, title, messages: [{role, content, sources}] }]
+  activeConvId: null,
+  isLoading: false,
+  uploadFile: null,
+};
+
+// ─────────────────────────────────────────────────────────
+//  DOM refs
+// ─────────────────────────────────────────────────────────
+const $ = id => document.getElementById(id);
+const apiKeyModal   = $('api-key-modal');
+const uploadModal   = $('upload-modal');
+const apiKeyInput   = $('api-key-input');
+const queryInput    = $('query-input');
+const btnSend       = $('btn-send');
+const chatMessages  = $('chat-messages');
+const historyList   = $('history-list');
+const welcome       = $('welcome');
+const themeIcon     = $('theme-icon');
+const themeLabel    = $('theme-label');
+const sidebar       = $('sidebar');
+const sidebarOverlay = $('sidebar-overlay');
+const uploadFilename = $('upload-filename');
+const uploadProgress = $('upload-progress');
+const progressFill   = $('progress-fill');
+const progressLabel  = $('progress-label');
+const btnUploadConfirm = $('btn-upload-confirm');
+const uploadFileInput  = $('upload-file-input');
+
+// ─────────────────────────────────────────────────────────
+//  Init
+// ─────────────────────────────────────────────────────────
+function init() {
+  // Theme
+  const savedTheme = localStorage.getItem('theme') || 'dark';
+  document.documentElement.dataset.theme = savedTheme;
+  updateThemeBtn(savedTheme);
+
+  // API Key
+  if (!state.apiKey) {
+    apiKeyModal.classList.remove('hidden');
+  }
+
+  // Auto-resize textarea
+  queryInput.addEventListener('input', () => {
+    queryInput.style.height = 'auto';
+    queryInput.style.height = Math.min(queryInput.scrollHeight, 120) + 'px';
+  });
+
+  // Enter to send
+  queryInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      handleSend();
+    }
+  });
+
+  // Welcome chips
+  document.querySelectorAll('.chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      queryInput.value = chip.dataset.q;
+      queryInput.dispatchEvent(new Event('input'));
+      handleSend();
+    });
+  });
+
+  renderHistory();
+}
+
+// ─────────────────────────────────────────────────────────
+//  API Key Modal
+// ─────────────────────────────────────────────────────────
+$('btn-save-key').addEventListener('click', () => {
+  const key = apiKeyInput.value.trim();
+  if (!key) { apiKeyInput.focus(); return; }
+  state.apiKey = key;
+  sessionStorage.setItem('api_key', key);
+  apiKeyModal.classList.add('hidden');
+});
+
+apiKeyInput.addEventListener('keydown', e => {
+  if (e.key === 'Enter') $('btn-save-key').click();
+});
+
+$('btn-api-key').addEventListener('click', () => {
+  apiKeyInput.value = state.apiKey;
+  apiKeyModal.classList.remove('hidden');
+  setTimeout(() => apiKeyInput.focus(), 50);
+});
+
+// ─────────────────────────────────────────────────────────
+//  Theme toggle
+// ─────────────────────────────────────────────────────────
+function updateThemeBtn(theme) {
+  if (theme === 'dark') {
+    themeIcon.textContent = '☀️';
+    themeLabel.textContent = '라이트 모드';
+  } else {
+    themeIcon.textContent = '🌙';
+    themeLabel.textContent = '다크 모드';
+  }
+}
+
+$('btn-theme').addEventListener('click', () => {
+  const cur = document.documentElement.dataset.theme;
+  const next = cur === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = next;
+  localStorage.setItem('theme', next);
+  updateThemeBtn(next);
+});
+
+// ─────────────────────────────────────────────────────────
+//  Sidebar / Hamburger
+// ─────────────────────────────────────────────────────────
+$('hamburger').addEventListener('click', () => {
+  sidebar.classList.toggle('open');
+  sidebarOverlay.classList.toggle('visible');
+});
+
+sidebarOverlay.addEventListener('click', () => {
+  sidebar.classList.remove('open');
+  sidebarOverlay.classList.remove('visible');
+});
+
+// New chat
+$('btn-new-chat').addEventListener('click', () => {
+  startNewConversation();
+  sidebar.classList.remove('open');
+  sidebarOverlay.classList.remove('visible');
+});
+
+// ─────────────────────────────────────────────────────────
+//  Conversation management
+// ─────────────────────────────────────────────────────────
+function startNewConversation() {
+  state.activeConvId = null;
+  chatMessages.innerHTML = '';
+  chatMessages.appendChild(welcome);
+  welcome.style.display = '';
+  renderHistory();
+}
+
+function getOrCreateConv(firstMessage) {
+  if (state.activeConvId) {
+    return state.conversations.find(c => c.id === state.activeConvId);
+  }
+  const conv = {
+    id: Date.now().toString(),
+    title: firstMessage.slice(0, 30) + (firstMessage.length > 30 ? '…' : ''),
+    messages: [],
+  };
+  state.conversations.unshift(conv);
+  state.activeConvId = conv.id;
+  renderHistory();
+  return conv;
+}
+
+function renderHistory() {
+  historyList.innerHTML = '';
+  if (state.conversations.length === 0) {
+    historyList.innerHTML = '<div style="padding:12px 18px; font-size:12px; color:var(--text-muted);">대화 기록이 없습니다</div>';
+    return;
+  }
+  state.conversations.forEach(conv => {
+    const item = document.createElement('div');
+    item.className = 'history-item' + (conv.id === state.activeConvId ? ' active' : '');
+    item.innerHTML = `<span class="hi-icon">💬</span><span class="hi-text">${escHtml(conv.title)}</span>`;
+    item.addEventListener('click', () => {
+      loadConversation(conv.id);
+      sidebar.classList.remove('open');
+      sidebarOverlay.classList.remove('visible');
+    });
+    historyList.appendChild(item);
+  });
+}
+
+function loadConversation(convId) {
+  const conv = state.conversations.find(c => c.id === convId);
+  if (!conv) return;
+  state.activeConvId = convId;
+  chatMessages.innerHTML = '';
+  conv.messages.forEach(msg => appendMessage(msg.role, msg.content, msg.sources, false));
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+  renderHistory();
+}
+
+// ─────────────────────────────────────────────────────────
+//  Send message
+// ─────────────────────────────────────────────────────────
+$('btn-send').addEventListener('click', handleSend);
+
+async function handleSend() {
+  const query = queryInput.value.trim();
+  if (!query || state.isLoading) return;
+  if (!state.apiKey) {
+    apiKeyModal.classList.remove('hidden');
+    return;
+  }
+
+  const conv = getOrCreateConv(query);
+
+  // Hide welcome
+  if (welcome.parentNode) welcome.style.display = 'none';
+
+  // Append user message
+  conv.messages.push({ role: 'user', content: query });
+  appendMessage('user', query);
+
+  queryInput.value = '';
+  queryInput.style.height = 'auto';
+  btnSend.disabled = true;
+  state.isLoading = true;
+
+  // Loading indicator
+  const loadingRow = appendLoadingRow();
+
+  try {
+    const res = await fetch('/chat', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-API-Key': state.apiKey,
+      },
+      body: JSON.stringify({ query }),
+    });
+
+    loadingRow.remove();
+
+    if (!res.ok) {
+      let errMsg = '';
+      if (res.status === 401) errMsg = '인증 실패: API 키를 확인해주세요.';
+      else if (res.status === 503) errMsg = '서버가 혼잡합니다. 잠시 후 다시 시도해주세요.';
+      else errMsg = `오류가 발생했습니다 (${res.status}).`;
+      appendErrorMessage(errMsg);
+    } else {
+      const data = await res.json();
+      conv.messages.push({ role: 'assistant', content: data.answer, sources: data.sources });
+      appendMessage('assistant', data.answer, data.sources, true);
+    }
+  } catch (e) {
+    loadingRow.remove();
+    appendErrorMessage('네트워크 오류가 발생했습니다. 연결 상태를 확인해주세요.');
+  } finally {
+    btnSend.disabled = false;
+    state.isLoading = false;
+  }
+}
+
+// ─────────────────────────────────────────────────────────
+//  Render messages
+// ─────────────────────────────────────────────────────────
+function appendMessage(role, content, sources, animate) {
+  const row = document.createElement('div');
+  row.className = `msg-row ${role}`;
+
+  if (role === 'assistant') {
+    const avatar = document.createElement('div');
+    avatar.className = 'msg-avatar';
+    avatar.innerHTML = `<svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm14 3a4 4 0 1 1-8 0 4 4 0 0 1 8 0z"/></svg>`;
+
+    const msgContent = document.createElement('div');
+    msgContent.className = 'msg-content';
+
+    const bubble = document.createElement('div');
+    bubble.className = 'msg-bubble';
+
+    if (animate) {
+      typeText(bubble, content);
+    } else {
+      bubble.textContent = content;
+    }
+    msgContent.appendChild(bubble);
+
+    if (sources && sources.length > 0) {
+      msgContent.appendChild(buildSourcesWidget(sources));
+    }
+
+    row.appendChild(avatar);
+    row.appendChild(msgContent);
+  } else {
+    const msgContent = document.createElement('div');
+    msgContent.className = 'msg-content';
+    const bubble = document.createElement('div');
+    bubble.className = 'msg-bubble';
+    bubble.textContent = content;
+    msgContent.appendChild(bubble);
+    row.appendChild(msgContent);
+  }
+
+  chatMessages.appendChild(row);
+  row.scrollIntoView({ behavior: 'smooth', block: 'end' });
+  return row;
+}
+
+function appendLoadingRow() {
+  const row = document.createElement('div');
+  row.className = 'msg-row assistant';
+  row.innerHTML = `
+    <div class="msg-avatar">
+      <svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm14 3a4 4 0 1 1-8 0 4 4 0 0 1 8 0z"/></svg>
+    </div>
+    <div class="msg-content">
+      <div class="loading-dots"><span></span><span></span><span></span></div>
+    </div>`;
+  chatMessages.appendChild(row);
+  row.scrollIntoView({ behavior: 'smooth', block: 'end' });
+  return row;
+}
+
+function appendErrorMessage(text) {
+  const row = document.createElement('div');
+  row.className = 'msg-row assistant';
+  row.innerHTML = `
+    <div class="msg-avatar" style="background:rgba(243,139,168,0.15);">
+      <svg viewBox="0 0 24 24" style="fill:var(--error)"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+    </div>
+    <div class="msg-content">
+      <div class="msg-error">⚠️ ${escHtml(text)}</div>
+    </div>`;
+  chatMessages.appendChild(row);
+  row.scrollIntoView({ behavior: 'smooth', block: 'end' });
+}
+
+function buildSourcesWidget(sources) {
+  const wrapper = document.createElement('div');
+  wrapper.className = 'sources-wrapper';
+
+  const toggle = document.createElement('button');
+  toggle.className = 'sources-toggle';
+  toggle.innerHTML = `<span class="toggle-arrow">▶</span> 참조 출처 ${sources.length}건`;
+
+  const list = document.createElement('div');
+  list.className = 'sources-list';
+
+  sources.forEach(s => {
+    const card = document.createElement('div');
+    card.className = 'source-card';
+    card.innerHTML = `
+      <div class="source-file">${escHtml(s.file)}</div>
+      <div class="source-page">p${String(s.page).padStart(3,'0')}</div>`;
+    list.appendChild(card);
+  });
+
+  toggle.addEventListener('click', () => {
+    toggle.classList.toggle('open');
+    list.classList.toggle('open');
+  });
+
+  wrapper.appendChild(toggle);
+  wrapper.appendChild(list);
+  return wrapper;
+}
+
+// ─────────────────────────────────────────────────────────
+//  Typing animation
+// ─────────────────────────────────────────────────────────
+function typeText(el, text) {
+  el.textContent = '';
+  const cursor = document.createElement('span');
+  cursor.className = 'typing-cursor';
+  el.appendChild(cursor);
+
+  let i = 0;
+  const speed = Math.max(8, Math.min(20, 3000 / text.length));
+  const interval = setInterval(() => {
+    if (i < text.length) {
+      el.insertBefore(document.createTextNode(text[i]), cursor);
+      i++;
+      el.parentElement?.parentElement?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    } else {
+      clearInterval(interval);
+      cursor.remove();
+    }
+  }, speed);
+}
+
+// ─────────────────────────────────────────────────────────
+//  Upload
+// ─────────────────────────────────────────────────────────
+function openUploadModal() {
+  uploadFilename.textContent = '';
+  uploadProgress.style.display = 'none';
+  progressFill.style.width = '0%';
+  btnUploadConfirm.disabled = true;
+  state.uploadFile = null;
+  uploadFileInput.value = '';
+  uploadModal.classList.remove('hidden');
+}
+
+[$('btn-attach'), $('btn-attach-top')].forEach(btn => {
+  btn.addEventListener('click', openUploadModal);
+});
+
+$('btn-upload-cancel').addEventListener('click', () => {
+  uploadModal.classList.add('hidden');
+});
+
+$('upload-zone').addEventListener('click', () => uploadFileInput.click());
+
+$('upload-zone').addEventListener('dragover', e => {
+  e.preventDefault();
+  $('upload-zone').style.background = 'var(--accent-dim)';
+});
+$('upload-zone').addEventListener('dragleave', () => {
+  $('upload-zone').style.background = '';
+});
+$('upload-zone').addEventListener('drop', e => {
+  e.preventDefault();
+  $('upload-zone').style.background = '';
+  const file = e.dataTransfer.files[0];
+  if (file) setUploadFile(file);
+});
+
+uploadFileInput.addEventListener('change', () => {
+  if (uploadFileInput.files[0]) setUploadFile(uploadFileInput.files[0]);
+});
+
+function setUploadFile(file) {
+  const allowed = ['.hwp','.ppt','.pptx','.odp'];
+  const ext = file.name.slice(file.name.lastIndexOf('.')).toLowerCase();
+  if (!allowed.includes(ext)) {
+    uploadFilename.textContent = '지원하지 않는 파일 형식입니다.';
+    uploadFilename.style.color = 'var(--error)';
+    btnUploadConfirm.disabled = true;
+    return;
+  }
+  state.uploadFile = file;
+  uploadFilename.textContent = '📄 ' + file.name;
+  uploadFilename.style.color = 'var(--accent)';
+  btnUploadConfirm.disabled = false;
+}
+
+btnUploadConfirm.addEventListener('click', async () => {
+  if (!state.uploadFile || !state.apiKey) return;
+
+  btnUploadConfirm.disabled = true;
+  uploadProgress.style.display = 'block';
+  progressFill.style.width = '15%';
+  progressLabel.textContent = '업로드 중...';
+
+  const formData = new FormData();
+  formData.append('file', state.uploadFile);
+
+  try {
+    progressFill.style.width = '40%';
+    const res = await fetch('/upload', {
+      method: 'POST',
+      headers: { 'X-API-Key': state.apiKey },
+      body: formData,
+    });
+
+    progressFill.style.width = '90%';
+
+    if (!res.ok) {
+      let msg = '';
+      if (res.status === 401) msg = '어드민 키가 필요합니다.';
+      else msg = `업로드 실패 (${res.status})`;
+      progressLabel.textContent = '⚠️ ' + msg;
+      progressLabel.style.color = 'var(--error)';
+      progressFill.style.background = 'var(--error)';
+    } else {
+      const data = await res.json();
+      progressFill.style.width = '100%';
+      progressLabel.textContent = `✓ 완료: ${data.file} (${data.pages}페이지 인덱싱)`;
+      progressLabel.style.color = 'var(--success)';
+      setTimeout(() => uploadModal.classList.add('hidden'), 2000);
+    }
+  } catch (e) {
+    progressLabel.textContent = '⚠️ 네트워크 오류';
+    progressLabel.style.color = 'var(--error)';
+  }
+});
+
+// ─────────────────────────────────────────────────────────
+//  Utilities
+// ─────────────────────────────────────────────────────────
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ─────────────────────────────────────────────────────────
+//  Boot
+// ─────────────────────────────────────────────────────────
+init();
+</script>
+</body>
+</html>
